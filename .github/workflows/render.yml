@@ -17,16 +17,17 @@ jobs:
         with: {name: audio, path: audio/*.wav}
   render:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     strategy:
       matrix:
-        chunk: [{i: 0, f: '0-299'}, {i: 1, f: '300-599'}, {i: 2, f: '600-899'}]
+        chunk: [{i: 0, f: '0-149'}, {i: 1, f: '150-299'}, {i: 2, f: '300-449'}, {i: 3, f: '450-599'}, {i: 4, f: '600-749'}, {i: 5, f: '750-899'}]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22, cache: npm}
       - run: npm ci
       - run: npx remotion browser ensure
-      - run: npx remotion render src/index.ts LMF out/part${{ matrix.chunk.i }}.mp4 --frames=${{ matrix.chunk.f }} --muted --gl=swangle --concurrency=4
+      - run: npx remotion render src/index.ts LMF out/part${{ matrix.chunk.i }}.mp4 --frames=${{ matrix.chunk.f }} --muted --gl=swangle --concurrency=3 --timeout=120000
       - uses: actions/upload-artifact@v4
         with: {name: 'part-${{ matrix.chunk.i }}', path: 'out/part*.mp4'}
   mix:
@@ -40,7 +41,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: audio, path: audio}
       - run: |
-          cd out && for i in 0 1 2; do echo "file 'part$i.mp4'" >> list.txt; done
+          cd out && for i in 0 1 2 3 4 5; do echo "file 'part$i.mp4'" >> list.txt; done
           ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy video_silent.mp4 && cd ..
           bash scripts/mix.sh out/video_silent.mp4 out/lmf_demo.mp4
           ffprobe -v error -show_entries format=duration -of csv=p=0 out/lmf_demo.mp4
