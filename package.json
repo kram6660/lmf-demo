@@ -1,0 +1,20 @@
+{
+  "name": "lmf-demo",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render LMF out/video.mp4"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-sc": "^5.1.0",
+    "@fontsource/noto-serif-sc": "^5.1.0",
+    "@remotion/cli": "4.0.548",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.0",
+    "typescript": "5.6.3"
+  }
+}
